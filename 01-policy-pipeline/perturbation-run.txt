@@ -1,0 +1,14 @@
+$ .venv/bin/policy-extractor extract ../perturb/POL-2025-001-no-premium.txt --policy-id POL-2025-001
+
+2026-12-10 09:53:44,741 INFO HTTP Request: POST https://claude.vocareum.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-10 09:53:44,752 INFO validation_failed
+{
+  "category": "missing_source",
+  "detected_pattern": "premium_amount_absent",
+  "field": "premium_amount",
+  "kind": "escalation",
+  "policy_id": "POL-2025-001",
+  "reason": "Field 'premium_amount' returned null \u2014 the source document does not contain this information. Retry is futile; escalate to human review."
+}
+
+[exit code: 1]

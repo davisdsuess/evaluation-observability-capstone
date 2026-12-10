@@ -1,0 +1,44 @@
+$ .venv/bin/python ../../scripts/policy_review_detail.py data/policies/POL-2025-001.txt data/policies/POL-2025-003.txt data/policies/POL-2025-006.txt
+
+
+## POL-2025-001
+- coverage_limit: extracted=100000
+    reviewer: disagree (conf 0.88) The document lists multiple coverage limits across different coverage types (e.g., Bodily Injury at $100,000/$300,000, Property Damage at $50,000, PIP at $10,000, Uninsured Motorist BI at $100,000/$300,000). Extracting a single value of 100,000 is an oversimplification and does not represent the full picture. No single 'coverage_limit' of $100,000 is designated as the primary or sole limit in the document.
+- deductible: extracted=500
+    reviewer: agree (conf 0.90) 
+- endorsements: extracted=[{'name': 'Rental Reimbursement Endorsement (AU-21)', 'limit': 1200}, {'name': 'Roadside Assistance Coverage (AU-44)', 'limit': None}, {'name': 'Additional Insured: Anywhere Auto Leasing LLC', 'limit': None}]
+    reviewer: disagree (conf 0.97) The Rental Reimbursement Endorsement (AU-21) is listed with a limit of '$40/day, 30 day max' in the source document. The extracted limit of 1,200 appears to be a computed value ($40 × 30 = $1,200), which is not explicitly stated in the document. The raw document values ($40/day, 30 day max) should be represented rather than a derived aggregate. Additionally, 'Additional Insured: Anywhere Auto Leasing LLC' is an endorsement rider, not a coverage limit item, so representing it with a null limit is acceptable, but its classification as an endorsement alongside the others is consistent with the document.
+- exclusions: extracted=['Racing or speed contest activity', 'Use of vehicle for ride-share / TNC purposes without endorsement', 'Intentional acts by the insured']
+    reviewer: agree (conf 0.99) 
+- policy_type: extracted='auto'
+    reviewer: agree (conf 0.99) 
+- premium_amount: extracted=1847.62
+    reviewer: agree (conf 0.99) 
+
+## POL-2025-003
+- coverage_limit: extracted=50000
+    reviewer: disagree (conf 0.93) The extraction captures only the Property Damage Liability limit of $50,000 as a single scalar value, but the policy contains multiple coverage limits: Bodily Injury Liability at 50/100 (thousands), Property Damage Liability at $50,000, Uninsured Motorist at 50/100, Medical Payments at $2,000, and the Custom Equipment endorsement limit of $1,500. Representing coverage_limit as a single value of 50000 is an incomplete and potentially misleading extraction of the full coverage schedule.
+- deductible: extracted=1000
+    reviewer: agree (conf 0.99) 
+- endorsements: extracted=[{'name': 'Loan/Lease Gap Coverage endorsement', 'limit': None}, {'name': 'Custom Equipment endorsement', 'limit': 1500}]
+    reviewer: agree (conf 0.98) 
+- exclusions: extracted=['Damage caused by intentional act of insured', 'Loss arising from use in any prearranged racing event', 'Liability for damage to property in care, custody or control of the insured']
+    reviewer: agree (conf 0.99) 
+- policy_type: extracted='auto'
+    reviewer: agree (conf 0.99) 
+- premium_amount: extracted=1398.07
+    reviewer: agree (conf 0.99) 
+
+## POL-2025-006
+- coverage_limit: extracted=2000000
+    reviewer: agree (conf 0.97) 
+- deductible: extracted=250.0
+    reviewer: disagree (conf 0.95) The document does not list a 'deductible' — it lists a 'Self-Insured Retention (SIR)' of $250.00. While the extracted value of $250.00 is numerically correct, an SIR is a distinct concept from a deductible in umbrella/excess liability policies. The field label 'deductible' is a mischaracterization of what the document actually specifies.
+- endorsements: extracted=[{'name': 'UMB-12 Worldwide Personal Injury Extension', 'limit': None}, {'name': 'UMB-09 Uninsured / Underinsured Motorist Excess', 'limit': 1000000}, {'name': 'UMB-31 Not-for-Profit Director & Officer Coverage', 'limit': None}]
+    reviewer: agree (conf 0.98) 
+- exclusions: extracted=['Business pursuits and professional services', 'Liability arising from aircraft ownership or operation', 'Damage to property owned by or in care of the insured', 'Intentional or criminal acts']
+    reviewer: agree (conf 0.99) 
+- policy_type: extracted='umbrella'
+    reviewer: agree (conf 0.99) 
+- premium_amount: extracted=612.5
+    reviewer: agree (conf 0.99) 

@@ -1,0 +1,51 @@
+$ bash -c 
+    for m in claude-haiku-4-5-20251001 claude-sonnet-4-6; do
+      .venv/bin/python ../../scripts/mortgage_live_drift.py --runs 3 --model "$m" \
+        fixtures/documents/income_sum_mismatch.txt fixtures/documents/income_missing_bonus.txt \
+        fixtures/documents/appraisal_informal_sqft.txt 2>&1 | grep -v "HTTP Request"
+    done
+
+
+## income_sum_mismatch.txt  (model=claude-haiku-4-5-20251001, recorded baseline=yes)
+run 1: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+run 2: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+run 3: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=10892.17 delta=-1250.0]  income.stated_monthly_total=10892.17
+        drift vs recorded: ['loan.amount: None -> 0.0', "property.address: None -> '<UNKNOWN>'", "property.property_type: None -> 'other'"]
+
+## income_missing_bonus.txt  (model=claude-haiku-4-5-20251001, recorded baseline=yes)
+run 1: SCHEMA VIOLATION -> pydantic rejected the tool output: loan: Input should be a valid dictionary or instance of Loan (got '{\n  "amount": <UNKNOWN>\n}')
+run 2: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ['income.base_monthly: 5673.08 -> 11673.08', 'loan.amount: None -> 0.0', "property.address: None -> '<UNKNOWN>'", "property.property_type: None -> 'other'"]
+run 3: SCHEMA VIOLATION -> pydantic rejected the tool output: loan: Input should be a valid dictionary or instance of Loan (got '{\n  "amount": <UNKNOWN>\n}')
+
+## appraisal_informal_sqft.txt  (model=claude-haiku-4-5-20251001, recorded baseline=yes)
+run 1: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: []
+run 2: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+run 3: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+
+## income_sum_mismatch.txt  (model=claude-sonnet-4-6, recorded baseline=yes)
+run 1: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=10892.17 delta=-1250.0]  income.stated_monthly_total=10892.17
+        drift vs recorded: ['income.bonus_ytd: None -> 3500.0']
+run 2: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=10892.17 delta=-1250.0]  income.stated_monthly_total=10892.17
+        drift vs recorded: ['income.bonus_ytd: None -> 3500.0']
+run 3: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=10892.17 delta=-1250.0]  income.stated_monthly_total=10892.17
+        drift vs recorded: ['income.bonus_ytd: None -> 3500.0']
+
+## income_missing_bonus.txt  (model=claude-sonnet-4-6, recorded baseline=yes)
+run 1: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ['income.base_monthly: 5673.08 -> 12258.5']
+run 2: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ['income.base_monthly: 5673.08 -> 12258.5']
+run 3: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ['income.base_monthly: 5673.08 -> 12258.5']
+
+## appraisal_informal_sqft.txt  (model=claude-sonnet-4-6, recorded baseline=yes)
+run 1: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ["borrower.coborrower_name: 'Hartwell, M.' -> None", 'loan.amount: 410000.0 -> 0.0']
+run 2: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ["borrower.coborrower_name: 'Hartwell, M.' -> None", 'loan.amount: 410000.0 -> 0.0']
+run 3: ok  consistent=True  income.stated_monthly_total=None
+        drift vs recorded: ["borrower.coborrower_name: 'Hartwell, M.' -> None", 'loan.amount: 410000.0 -> 0.0']
+
+[exit code: 0]

@@ -1,0 +1,194 @@
+$ .venv/bin/pytest tests/ -m live -v
+
+<repo>/work/policy/.venv/lib/python3.13/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform darwin -- Python 3.13.0, pytest-9.2.0, pluggy-1.7.0 -- <repo>/work/policy/.venv/bin/python3.13
+cachedir: .pytest_cache
+rootdir: <repo>/work/policy
+configfile: pyproject.toml
+plugins: anyio-4.16.0, asyncio-1.5.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 48 items / 45 deselected / 3 selected
+
+tests/test_us01_retry.py::test_live_extracts_well_formed_policy PASSED   [ 33%]
+tests/test_us02_batch.py::test_live_dry_run_sample_against_real_api PASSED [ 66%]
+tests/test_us03_review.py::test_live_reviewer_returns_per_field_judgement FAILED [100%]
+
+=================================== FAILURES ===================================
+________________ test_live_reviewer_returns_per_field_judgement ________________
+
+    @pytest.mark.skipif(
+        not os.environ.get("ANTHROPIC_API_KEY"),
+        reason="ANTHROPIC_API_KEY not set",
+    )
+    @pytest.mark.live
+    def test_live_reviewer_returns_per_field_judgement() -> None:
+        """End-to-end: real reviewer produces a structured per-field judgement.
+    
+        We do NOT assert "all agree" — the reviewer is a quality net, and real-world
+        extractions carry simplifications (e.g., coverage_limit collapsing multi-line
+        coverage into a single number). The reviewer correctly catching those is the
+        feature, not a bug.
+        """
+        from anthropic import Anthropic
+    
+        from policy_extractor.client import AnthropicMessagesClient
+    
+        client = AnthropicMessagesClient(Anthropic())
+>       result = independent_review(
+            client=client,
+            source_document=load_policy_text("POL-2025-001"),
+            extracted_record={
+                "policy_id": "POL-2025-001",
+                "policy_type": "auto",
+                "premium_amount": 1847.62,
+                "deductible": 500.0,
+                "coverage_limit": 300000.0,
+                "endorsements": [
+                    {"name": "Rental Reimbursement Endorsement (AU-21)", "limit": None},
+                    {"name": "Roadside Assistance Coverage (AU-44)", "limit": None},
+                    {"name": "Additional Insured: Anywhere Auto Leasing LLC", "limit": None},
+                ],
+                "exclusions": [
+                    "Racing or speed contest activity",
+                    "Use of vehicle for ride-share / TNC purposes without endorsement",
+                    "Intentional acts by the insured",
+                ],
+            },
+        )
+
+tests/test_us03_review.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+policy_extractor/reviewer.py:132: in independent_review
+    response = client.create(
+policy_extractor/client.py:27: in create
+    result: Message = self._client.messages.create(**kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/anthropic/_utils/_utils.py:294: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/anthropic/resources/messages/messages.py:1309: in create
+    return self._post(
+.venv/lib/python3.13/site-packages/anthropic/_base_client.py:1818: in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.13/site-packages/anthropic/_base_client.py:1344: in request
+    return self._request(cast_to, options, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <anthropic.Anthropic object at 0x10ddcb9d0>
+cast_to = <class 'anthropic.types.message.Message'>
+options = FinalRequestOptions(method='post', url='/v1/messages', params={}, headers={'anthropic-user-profile-id': <anthropic.Omi... 1.0}}, 'required': ['field', 'agreement', 'review_confidence']}}}, 'required': ['field_reviews']}}]}, extra_json=None)
+stream = False
+stream_cls = anthropic.Stream[typing.Annotated[typing.Union[anthropic.types.raw_message_start_event.RawMessageStartEvent, anthropic...ntBlockDeltaEvent, anthropic.types.raw_content_block_stop_event.RawContentBlockStopEvent], UnionDiscriminator('type')]]
+call = None
+
+    def _request(
+        self,
+        cast_to: Type[ResponseT],
+        options: FinalRequestOptions,
+        *,
+        stream: bool = False,
+        stream_cls: type[_StreamT] | None = None,
+        call: ApiCall | None = None,
+    ) -> ResponseT | _StreamT:
+        cast_to = self._maybe_override_cast_to(cast_to, options)
+    
+        input_options = options
+        if input_options.idempotency_key is None and input_options.method.lower() != "get":
+            # ensure the idempotency key is reused between requests
+            input_options.idempotency_key = self._idempotency_key()
+    
+        # The prebuilt chain has no call to record its attempts on.
+        chain = self._middleware_chain if call is None or not self._middleware else self._build_middleware_chain(call)
+        max_retries = input_options.get_max_retries(self.max_retries)
+    
+        for retries_taken in range(max_retries + 1):
+            remaining_retries = max_retries - retries_taken
+    
+            try:
+                if chain is None:
+                    response, prepared = self._attempt_request(
+                        _keep_client_header_params(model_copy(input_options)),
+                        stream=stream,
+                        retries_taken=retries_taken,
+                        call=call,
+                    )
+                    if response.is_success:
+                        result = self._process_response(
+                            cast_to=cast_to,
+                            options=prepared,
+                            response=response,
+                            stream=stream,
+                            stream_cls=stream_cls,
+                            retries_taken=retries_taken,
+                        )
+                        if call is not None:
+                            call_result = call.result(options, response=response, data=result, cast_to=cast_to)
+                            self._finish_api_call_span(call.span, call_result)
+                        return result
+                else:
+                    request = APIRequest(
+                        options=model_copy(input_options),
+                        cast_to=cast_to,
+                        stream=stream,
+                        stream_cls=stream_cls,
+                        retries_taken=retries_taken,
+                    )
+                    self._add_client_headers(request)
+                    chain_result: Any = chain(request)
+                    response = chain_result.http_response if isinstance(chain_result, BaseAPIResponse) else chain_result
+                    if not isinstance(response, httpx2.Response) or response.is_success:
+                        value = self._finalize_middleware_result(chain_result, request)
+                        if call is not None:
+                            last_response = response if isinstance(response, httpx2.Response) else None
+                            call_result = call.result(options, response=last_response, data=value, cast_to=cast_to)
+                            self._finish_api_call_span(call.span, call_result)
+                        return cast(Union[ResponseT, _StreamT], value)
+            except Exception as err:
+                should_retry, failed_response = self._should_retry_exception(err)
+                if remaining_retries <= 0 or not should_retry:
+                    raise
+    
+                if failed_response is not None and not failed_response.is_closed:
+                    failed_response.close()
+    
+                self._sleep_for_retry(
+                    retries_taken=retries_taken,
+                    max_retries=max_retries,
+                    options=input_options,
+                    response=failed_response,
+                )
+                continue
+    
+            # the attempt produced an error-status response — possibly inspected,
+            # replaced or passed through by middleware
+            if remaining_retries > 0 and self._should_retry(response):
+                if not response.is_closed:
+                    response.close()
+                self._sleep_for_retry(
+                    retries_taken=retries_taken,
+                    max_retries=max_retries,
+                    options=input_options,
+                    response=response,
+                )
+                continue
+    
+            # If the response is streamed then we need to explicitly read the response
+            # to completion before attempting to access the response text.
+            if not response.is_closed:
+                response.read()
+    
+>           raise self._make_status_error_from_response(response) from None
+E           anthropic.NotFoundError: 404 model: claude-sonnet-4-5-20250929 was not found. It was retired on 2026-11-30. See https://platform.claude.com/docs/en/about-claude/model-deprecations (request_id: req_011Chsm4nW9jystwQkHnMS4V, path: /v1/messages, type: not_found_error)
+
+.venv/lib/python3.13/site-packages/anthropic/_base_client.py:1449: NotFoundError
+=========================== short test summary info ============================
+FAILED tests/test_us03_review.py::test_live_reviewer_returns_per_field_judgement
+================= 1 failed, 2 passed, 45 deselected in 11.59s ==================
+
+[exit code: 1]

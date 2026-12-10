@@ -1,0 +1,30 @@
+$ .venv/bin/mortgage-extract ../perturb/income_total_9643.50.txt --mode record
+
+Traceback (most recent call last):
+  File "<repo>/work/mortgage/.venv/bin/mortgage-extract", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<repo>/work/mortgage/mortgage_extractor/__main__.py", line 60, in main
+    extraction = pipeline.run(document_text)
+  File "<repo>/work/mortgage/mortgage_extractor/pipeline.py", line 60, in run
+    return self.extract(document_text, classification.document_type)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/work/mortgage/mortgage_extractor/pipeline.py", line 128, in extract
+    return MortgageExtraction.model_validate(block.input)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "<repo>/work/mortgage/.venv/lib/python3.13/site-packages/pydantic/main.py", line 792, in model_validate
+    return cls.__pydantic_validator__.validate_python(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        obj,
+        ^^^^
+    ...<5 lines>...
+        by_name=by_name,
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+pydantic_core._pydantic_core.ValidationError: 1 validation error for MortgageExtraction
+loan.amount
+  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]
+    For further information visit https://errors.pydantic.dev/2.14/v/float_type
+
+[exit code: 1]

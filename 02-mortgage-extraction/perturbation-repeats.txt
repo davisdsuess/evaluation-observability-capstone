@@ -1,0 +1,28 @@
+$ bash -c 
+    for m in claude-haiku-4-5-20251001 claude-sonnet-4-6; do
+      .venv/bin/python ../../scripts/mortgage_live_drift.py --runs 3 --model "$m" \
+        ../perturb/income_total_9642.17.txt ../perturb/income_total_9643.50.txt 2>&1 | grep -v "HTTP Request"
+    done
+
+
+## income_total_9642.17.txt  (model=claude-haiku-4-5-20251001, recorded baseline=none)
+run 1: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+run 2: ok  consistent=True  income.stated_monthly_total=9642.17
+run 3: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+
+## income_total_9643.50.txt  (model=claude-haiku-4-5-20251001, recorded baseline=none)
+run 1: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=9643.5 delta=-1.33]  income.stated_monthly_total=9643.5
+run 2: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+run 3: SCHEMA VIOLATION -> pydantic rejected the tool output: loan.amount: Input should be a valid number (got None)
+
+## income_total_9642.17.txt  (model=claude-sonnet-4-6, recorded baseline=none)
+run 1: ok  consistent=True  income.stated_monthly_total=9642.17
+run 2: ok  consistent=True  income.stated_monthly_total=9642.17
+run 3: ok  consistent=True  income.stated_monthly_total=9642.17
+
+## income_total_9643.50.txt  (model=claude-sonnet-4-6, recorded baseline=none)
+run 1: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=9643.5 delta=-1.33]  income.stated_monthly_total=9643.5
+run 2: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=9643.5 delta=-1.33]  income.stated_monthly_total=9643.5
+run 3: ok  consistent=False  discrepancies=[total_monthly_income calc=9642.17 stated=9643.5 delta=-1.33]  income.stated_monthly_total=9643.5
+
+[exit code: 0]

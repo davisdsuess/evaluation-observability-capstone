@@ -1,0 +1,12 @@
+Captured: 2026-12-10 09:51 CET
+OS: macOS 27.2.1 (arm64)
+Python: Python 3.13.0
+Course repo (upstream/ submodule): b151f21 Merge pull request #13 from udacity/fix/model-ids-the-course-key-accepts
+
+Setup (scripts/setup.sh): each system is copied from its final-exercise solution/ into
+work/<system>/ and gets its own venv:
+  python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+
+Live API: Vocareum gateway (ANTHROPIC_BASE_URL=https://claude.vocareum.com), key in .env (git-ignored).
+Live runs in this pack: System 1 pipeline + System 1 perturbation + System 2 perturbation (--mode record).
+Reviewer model for the live System 1 run: claude-sonnet-4-6 (reference default retired, see 01-policy-pipeline/model-drift.txt).

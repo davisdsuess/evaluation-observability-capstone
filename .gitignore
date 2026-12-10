@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# working copies of the four systems (venvs, runs/, data/) and build output
+work/
+dist/
+
+# python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# os / editor
+.DS_Store
+.vscode/
+.idea/

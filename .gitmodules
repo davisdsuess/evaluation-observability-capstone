@@ -1,0 +1,3 @@
+[submodule "upstream"]
+	path = upstream
+	url = https://github.com/udacity/cd15552-Claude-AI-Engineer-Evaluation-and-Observability.git

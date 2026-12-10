@@ -1,0 +1,48 @@
+$ .venv/bin/policy-extractor pipeline data/policies/ --routing-out ../perturb/unused.json --seed 42
+
+2026-12-10 09:51:41,907 INFO HTTP Request: POST https://claude.vocareum.com/v1/messages "HTTP/1.1 200 OK"
+2026-12-10 09:51:42,562 INFO HTTP Request: POST https://claude.vocareum.com/v1/messages "HTTP/1.1 404 Not Found"
+Traceback (most recent call last):
+  File "<repo>/work/policy/.venv/bin/policy-extractor", line 6, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "<repo>/work/policy/policy_extractor/__main__.py", line 82, in main
+    return _cmd_pipeline(args)
+  File "<repo>/work/policy/policy_extractor/__main__.py", line 150, in _cmd_pipeline
+    review = independent_review(
+        client=extractor_client,
+    ...<12 lines>...
+        },
+    )
+  File "<repo>/work/policy/policy_extractor/reviewer.py", line 132, in independent_review
+    response = client.create(
+        model=model,
+    ...<4 lines>...
+        tool_choice={"type": "tool", "name": "review_extraction"},
+    )
+  File "<repo>/work/policy/policy_extractor/client.py", line 27, in create
+    result: Message = self._client.messages.create(**kwargs)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "<repo>/work/policy/.venv/lib/python3.13/site-packages/anthropic/_utils/_utils.py", line 294, in wrapper
+    return func(*args, **kwargs)
+  File "<repo>/work/policy/.venv/lib/python3.13/site-packages/anthropic/resources/messages/messages.py", line 1309, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/v1/messages",
+        ^^^^^^^^^^^^^^^
+    ...<30 lines>...
+        stream_cls=Stream[RawMessageStreamEvent],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "<repo>/work/policy/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1818, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/work/policy/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1344, in request
+    return self._request(cast_to, options, stream=stream, stream_cls=stream_cls)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/work/policy/.venv/lib/python3.13/site-packages/anthropic/_base_client.py", line 1449, in _request
+    raise self._make_status_error_from_response(response) from None
+anthropic.NotFoundError: 404 model: claude-sonnet-4-5-20250929 was not found. It was retired on 2026-11-30. See https://platform.claude.com/docs/en/about-claude/model-deprecations (request_id: req_011Chsm3sbDo2fDBrAWjqdXr, path: /v1/messages, type: not_found_error)
+
+[exit code: 1]
